@@ -20,7 +20,7 @@ final class NowPlayingViewModel: ObservableObject {
     @Published private(set) var lastError: String?
 
     private let client = LyngdorfClient()
-    private var pollingTask: Task<Void, Never>?
+    private var eventLoopTask: Task<Void, Never>?
     private var artworkTask: Task<Void, Never>?
     private var loadedArtworkURL: URL?
 
@@ -29,20 +29,20 @@ final class NowPlayingViewModel: ObservableObject {
         self.host = (savedHost?.isEmpty == false) ? savedHost! : Self.defaultHost
     }
 
-    func startPolling() {
-        stopPolling()
-        pollingTask = Task { [weak self] in
+    func startListening(forceRestart: Bool = false) {
+        if !forceRestart, eventLoopTask != nil {
+            return
+        }
+        stopListening()
+        eventLoopTask = Task { [weak self] in
             guard let self else { return }
-            while !Task.isCancelled {
-                await self.pollOnce()
-                try? await Task.sleep(nanoseconds: 1_500_000_000)
-            }
+            await self.runEventLoop()
         }
     }
 
-    func stopPolling() {
-        pollingTask?.cancel()
-        pollingTask = nil
+    func stopListening() {
+        eventLoopTask?.cancel()
+        eventLoopTask = nil
         artworkTask?.cancel()
         artworkTask = nil
         UIApplication.shared.isIdleTimerDisabled = false
@@ -53,54 +53,99 @@ final class NowPlayingViewModel: ObservableObject {
         guard !cleaned.isEmpty else { return }
         host = cleaned
         loadedArtworkURL = nil
-        Task {
-            await pollOnce()
+        startListening(forceRestart: true)
+    }
+
+    private func runEventLoop() async {
+        var queueId: String?
+
+        while !Task.isCancelled {
+            let currentHost = host
+
+            do {
+                if queueId == nil {
+                    // Fetch current state immediately, then subscribe to the event queue.
+                    let snapshot = try await client.fetchNowPlaying(host: currentHost)
+                    guard !Task.isCancelled else { return }
+                    applyPollResult(snapshot)
+
+                    queueId = try await client.subscribeToPlayerEvents(host: currentHost)
+                }
+
+                guard let activeQueueId = queueId else { continue }
+
+                // Long-poll for up to 30 seconds; returns immediately when playback changes.
+                let outcome = try await client.pollPlayerEvents(
+                    host: currentHost,
+                    queueId: activeQueueId,
+                    timeoutSeconds: 30
+                )
+                guard !Task.isCancelled else { return }
+
+                isConnected = true
+                lastError = nil
+
+                switch outcome {
+                case .noChange:
+                    break
+                case .updated(let result):
+                    applyPollResult(result)
+                case .refreshRequired:
+                    let snapshot = try await client.fetchNowPlaying(host: currentHost)
+                    guard !Task.isCancelled else { return }
+                    applyPollResult(snapshot)
+                }
+            } catch is CancellationError {
+                return
+            } catch LyngdorfClientError.queueExpired {
+                queueId = nil
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+            } catch {
+                if Task.isCancelled { return }
+                queueId = nil
+                isConnected = false
+                lastError = error.localizedDescription
+                UIApplication.shared.isIdleTimerDisabled = false
+                try? await Task.sleep(nanoseconds: 3_000_000_000)
+            }
         }
     }
 
-    func pollOnce() async {
-        do {
-            let result = try await client.fetchNowPlaying(host: host)
-            isConnected = true
-            lastError = nil
+    private func applyPollResult(_ result: LyngdorfPollResult) {
+        isConnected = true
+        lastError = nil
 
-            switch result.state {
-            case .playing:
-                playbackState = .playing
-                UIApplication.shared.isIdleTimerDisabled = true
-                if let track = result.track {
-                    applyTrack(track)
-                }
-
-            case .paused:
-                playbackState = .paused
-                UIApplication.shared.isIdleTimerDisabled = false
-                if let track = result.track {
-                    applyTrack(track)
-                }
-
-            case .transitioning:
-                // Keep the previous track visible briefly to avoid flicker between tracks.
-                playbackState = .transitioning
-                UIApplication.shared.isIdleTimerDisabled = true
-                if let track = result.track {
-                    applyTrack(track)
-                }
-
-            case .stopped:
-                playbackState = .stopped
-                UIApplication.shared.isIdleTimerDisabled = false
-                withAnimation(.easeInOut(duration: 0.6)) {
-                    currentTrack = nil
-                    artworkImage = nil
-                }
-                loadedArtworkURL = nil
+        switch result.state {
+        case .playing:
+            playbackState = .playing
+            UIApplication.shared.isIdleTimerDisabled = true
+            if let track = result.track {
+                applyTrack(track)
             }
-        } catch {
-            if Task.isCancelled { return }
-            isConnected = false
-            lastError = error.localizedDescription
+
+        case .paused:
+            playbackState = .paused
             UIApplication.shared.isIdleTimerDisabled = false
+            if let track = result.track {
+                applyTrack(track)
+            }
+
+        case .transitioning:
+            // Keep the previous track visible briefly to avoid flicker between tracks.
+            playbackState = .transitioning
+            UIApplication.shared.isIdleTimerDisabled = true
+            if let track = result.track {
+                applyTrack(track)
+            }
+
+        case .stopped:
+            playbackState = .stopped
+            UIApplication.shared.isIdleTimerDisabled = false
+            withAnimation(.easeInOut(duration: 0.6)) {
+                currentTrack = nil
+                artworkImage = nil
+            }
+            loadedArtworkURL = nil
         }
     }
 

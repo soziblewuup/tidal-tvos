@@ -41,6 +41,32 @@ struct LyngdorfPlayerData: Decodable {
     }
 }
 
+struct LyngdorfQueueEvent: Decodable {
+    let path: String?
+    let itemType: String?
+    let itemValue: LyngdorfPlayerData?
+    let value: LyngdorfPlayerData?
+
+    var playerData: LyngdorfPlayerData? {
+        itemValue ?? value
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case path
+        case itemType
+        case itemValue
+        case value
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.path = try? container.decodeIfPresent(String.self, forKey: .path)
+        self.itemType = try? container.decodeIfPresent(String.self, forKey: .itemType)
+        self.itemValue = try? container.decodeIfPresent(LyngdorfPlayerData.self, forKey: .itemValue)
+        self.value = try? container.decodeIfPresent(LyngdorfPlayerData.self, forKey: .value)
+    }
+}
+
 enum PlaybackState: Equatable {
     case playing
     case paused

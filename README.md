@@ -13,11 +13,11 @@ A clean, distraction-free Apple TV (tvOS) "Now Playing" display for a **Lyngdorf
 
 ## How it works
 
-Polls the TDAI-1120's built-in StreamUnlimited streaming API over the local network:
+Subscribes to the TDAI-1120's built-in StreamUnlimited event queue over the local network for instant track/artwork updates without rapid polling:
 
-```
-GET http://<lyngdorf-ip>:8080/api/getData?path=player:player/data&roles=value
-```
+1. Initial snapshot: `GET http://<lyngdorf-ip>:8080/api/getData?path=player:player/data&roles=value`
+2. Subscribe to `player:player/data`: `POST http://<lyngdorf-ip>:8080/api/event/modifyQueue`
+3. Event long-poll (30s timeout, returns immediately on change): `GET http://<lyngdorf-ip>:8080/api/event/pollQueue?queueId=<id>&timeout=30`
 
 ## Building & Installing from Windows (No Mac required)
 
