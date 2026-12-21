@@ -1,0 +1,30 @@
+name: TidalTV
+options:
+  bundleIdPrefix: com.soziblewuup
+  deploymentTarget:
+    tvOS: "16.0"
+
+targets:
+  TidalTV:
+    type: application
+    platform: tvOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: TidalTV
+        excludes:
+          - Info.plist
+    settings:
+      base:
+        PRODUCT_NAME: TidalTV
+        PRODUCT_BUNDLE_IDENTIFIER: com.soziblewuup.tidaltv
+        INFOPLIST_FILE: TidalTV/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "3"
+        ASSETCATALOG_COMPILER_APPICON_NAME: "App Icon & Top Shelf Image"
+        CODE_SIGN_STYLE: Manual
+        DEVELOPMENT_TEAM: ""
+    scheme:
+      testTargets: []

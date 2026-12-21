@@ -1,3 +1,28 @@
 # tidal-tvos
 
-TIDAL client for Apple TV (tvOS).
+A clean, distraction-free Apple TV (tvOS) "Now Playing" display for a **Lyngdorf TDAI-1120** streaming amplifier (TIDAL Connect & other streaming sources).
+
+## Features
+
+- Full-screen blurred album artwork backdrop with atmospheric dark gradient
+- Centered, cleanly framed high-resolution album cover (`1280x1280` from TIDAL)
+- Track title and `Artist - Album` subtitle
+- Source badge (`TIDAL`) top-left and `LYNGDORF / TDAI-1120` top-right
+- Keeps Apple TV awake while music is playing; returns to a minimal idle screen and allows sleep when stopped
+- Hidden Settings screen (press **Select** on the Siri Remote) to change the Lyngdorf IP address anytime (defaults to `192.168.178.103`)
+
+## How it works
+
+Polls the TDAI-1120's built-in StreamUnlimited streaming API over the local network:
+
+```
+GET http://<lyngdorf-ip>:8080/api/getData?path=player:player/data&roles=value
+```
+
+## Building & Installing from Windows (No Mac required)
+
+1. Push to `main` (or trigger **Build tvOS IPA** manually in the GitHub **Actions** tab).
+2. Download the **`TidalTV-tvOS-ipa`** artifact from the completed workflow run and unzip it to get `TidalTV-tvOS.ipa`.
+3. Install **iTunes** and **iCloud** (non-Microsoft Store installers) and **Sideloadly** on Windows.
+4. Connect your Apple TV on the same Wi-Fi network (enable Developer Mode / Remote App pairing on Apple TV if prompted).
+5. Drag `TidalTV-tvOS.ipa` into Sideloadly, enter your Apple ID, and click **Start** to sign and install it onto your Apple TV.
