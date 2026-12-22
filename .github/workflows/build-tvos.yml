@@ -4,6 +4,17 @@ on:
   push:
     branches: [ main ]
   workflow_dispatch:
+    inputs:
+      runner:
+        description: 'macOS runner pool'
+        required: false
+        default: 'macos-15-intel'
+        type: choice
+        options:
+          - macos-15-intel
+          - macos-26-intel
+          - macos-15
+          - macos-latest
 
 concurrency:
   group: build-tvos
@@ -12,7 +23,7 @@ concurrency:
 jobs:
   build:
     name: Build unsigned tvOS IPA
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
 
     steps:
       - name: Checkout repository
