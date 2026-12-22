@@ -9,6 +9,7 @@ A clean, distraction-free Apple TV (tvOS) "Now Playing" display for a **Lyngdorf
 - Track title and `Artist - Album` subtitle
 - Source badge (`TIDAL`) top-left and `LYNGDORF / TDAI-1120` top-right
 - Keeps Apple TV awake while music is playing; returns to a minimal idle screen and allows sleep when stopped
+- Built-in OLED burn-in protection: slow, imperceptible whole-pixel orbital shift and softened luminance on static logos and text
 - Hidden Settings screen (press **Select** on the Siri Remote) to change the Lyngdorf IP address anytime (defaults to `192.168.178.103`)
 
 ## How it works

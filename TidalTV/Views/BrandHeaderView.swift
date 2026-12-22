@@ -36,6 +36,7 @@ struct BrandHeaderView: View {
         }
         .padding(.horizontal, 72)
         .padding(.top, 44)
+        .oledPixelShift(xAmplitude: 12, yAmplitude: 10, intervalSeconds: 45)
     }
 
     @ViewBuilder
@@ -44,14 +45,14 @@ struct BrandHeaderView: View {
             HStack(spacing: 14) {
                 if track.isTidal {
                     TidalDiamondMark()
-                        .fill(Color.white.opacity(0.92))
+                        .fill(Color.white.opacity(0.68))
                         .frame(width: 30, height: 20)
                 }
 
                 Text(track.displayServiceName)
                     .font(.system(size: 22, weight: .medium, design: .default))
                     .tracking(track.isTidal ? 5 : 3)
-                    .foregroundColor(.white.opacity(0.9))
+                    .foregroundColor(.white.opacity(0.68))
             }
             .shadow(color: .black.opacity(0.45), radius: 8, x: 0, y: 2)
         }
@@ -63,7 +64,7 @@ struct BrandHeaderView: View {
             .resizable()
             .aspectRatio(contentMode: .fit)
             .frame(height: 44)
-            .foregroundColor(.white.opacity(0.92))
+            .foregroundColor(.white.opacity(0.68))
             .shadow(color: .black.opacity(0.45), radius: 8, x: 0, y: 2)
     }
 }

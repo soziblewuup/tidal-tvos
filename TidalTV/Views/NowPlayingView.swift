@@ -87,6 +87,7 @@ struct NowPlayingView: View {
                         }
                         .frame(maxWidth: min(geometry.size.width * 0.72, 1300))
                         .padding(.top, 30)
+                        .oledPixelShift(xAmplitude: 10, yAmplitude: 8, intervalSeconds: 60)
                     }
 
                     Spacer()

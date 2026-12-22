@@ -27,13 +27,14 @@ struct IdleView: View {
                         .resizable()
                         .aspectRatio(contentMode: .fit)
                         .frame(height: 92)
-                        .foregroundColor(.white.opacity(0.9))
+                        .foregroundColor(.white.opacity(0.72))
 
                     Text("TDAI-1120")
                         .font(.system(size: 20, weight: .regular, design: .default))
                         .tracking(6)
-                        .foregroundColor(.white.opacity(0.45))
+                        .foregroundColor(.white.opacity(0.42))
                 }
+                .oledPixelShift(xAmplitude: 16, yAmplitude: 12, intervalSeconds: 45)
 
                 Rectangle()
                     .fill(Color.white.opacity(0.15))
