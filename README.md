@@ -6,8 +6,8 @@ A clean, distraction-free Apple TV (tvOS) "Now Playing" display for a **Lyngdorf
 
 - Full-screen blurred album artwork backdrop with atmospheric dark gradient
 - Centered, cleanly framed high-resolution album cover (`1280x1280` from TIDAL)
-- Track title and `Artist - Album` subtitle
-- Source badge (`TIDAL`) top-left and `LYNGDORF / TDAI-1120` top-right
+- Track title, `Artist - Album`, TIDAL-style audio quality badge (`24-BIT 48kHz FLAC` in gold / `16-BIT 44.1kHz FLAC` in teal), and live Lyngdorf amplifier volume (`dB` / `MUTED`)
+- Source badge (`TIDAL`) top-left and official `LYNGDORF` logo top-right
 - Keeps Apple TV awake while music is playing; returns to a minimal idle screen and allows sleep when stopped
 - Built-in OLED burn-in protection: slow, imperceptible whole-pixel orbital shift and softened luminance on static logos and text
 - Hidden Settings screen (press **Select** on the Siri Remote) to change the Lyngdorf IP address anytime (defaults to `192.168.178.103`)

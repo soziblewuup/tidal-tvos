@@ -203,13 +203,25 @@ final class LyngdorfClient {
             return LyngdorfPollResult(state: state, track: nil)
         }
 
+        let resource = data.trackRoles?.mediaData?.resources?.first
+            ?? data.mediaRoles?.mediaData?.resources?.first
+        let quality: AudioQualityInfo? = resource.map {
+            AudioQualityInfo(
+                bitsPerSample: $0.bitsPerSample,
+                sampleFrequency: $0.sampleFrequency,
+                bitRate: $0.bitRate,
+                codec: $0.codec
+            )
+        }
+
         let track = NowPlayingTrack(
             title: title,
             artist: artist,
             album: album,
             serviceID: serviceID,
             artworkURL: artworkURL,
-            deviceName: deviceName
+            deviceName: deviceName,
+            audioQuality: quality
         )
 
         return LyngdorfPollResult(state: state, track: track)

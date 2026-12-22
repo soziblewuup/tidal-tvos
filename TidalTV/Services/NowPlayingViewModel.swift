@@ -16,10 +16,25 @@ final class NowPlayingViewModel: ObservableObject {
     @Published private(set) var playbackState: PlaybackState = .stopped
     @Published private(set) var currentTrack: NowPlayingTrack?
     @Published private(set) var artworkImage: UIImage?
+    @Published private(set) var volumeTenthsDb: Int?
+    @Published private(set) var isMuted: Bool = false
     @Published private(set) var isConnected: Bool = false
     @Published private(set) var lastError: String?
 
+    var formattedVolume: String? {
+        if isMuted {
+            return "MUTED"
+        }
+        guard let tenths = volumeTenthsDb else { return nil }
+        let db = Double(tenths) / 10.0
+        if tenths > 0 {
+            return String(format: "+%.1f dB", db)
+        }
+        return String(format: "%.1f dB", db)
+    }
+
     private let client = LyngdorfClient()
+    private let volumeClient = LyngdorfVolumeClient()
     private var eventLoopTask: Task<Void, Never>?
     private var artworkTask: Task<Void, Never>?
     private var loadedArtworkURL: URL?
@@ -34,6 +49,18 @@ final class NowPlayingViewModel: ObservableObject {
             return
         }
         stopListening()
+        let activeHost = host
+        volumeClient.start(host: activeHost) { [weak self] tenthsDb, muted in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                if let tenthsDb {
+                    self.volumeTenthsDb = tenthsDb
+                }
+                if let muted {
+                    self.isMuted = muted
+                }
+            }
+        }
         eventLoopTask = Task { [weak self] in
             guard let self else { return }
             await self.runEventLoop()
@@ -45,6 +72,7 @@ final class NowPlayingViewModel: ObservableObject {
         eventLoopTask = nil
         artworkTask?.cancel()
         artworkTask = nil
+        volumeClient.stop()
         UIApplication.shared.isIdleTimerDisabled = false
     }
 
@@ -53,6 +81,8 @@ final class NowPlayingViewModel: ObservableObject {
         guard !cleaned.isEmpty else { return }
         host = cleaned
         loadedArtworkURL = nil
+        volumeTenthsDb = nil
+        isMuted = false
         startListening(forceRestart: true)
     }
 

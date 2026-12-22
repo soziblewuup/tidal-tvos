@@ -26,6 +26,16 @@ struct LyngdorfPlayerData: Decodable {
 
     struct MediaData: Decodable {
         let metaData: MetaData?
+        let resources: [Resource]?
+    }
+
+    struct Resource: Decodable {
+        let bitsPerSample: Int?
+        let sampleFrequency: Int?
+        let bitRate: Int?
+        let nrAudioChannels: Int?
+        let codec: String?
+        let mimeType: String?
     }
 
     struct MetaData: Decodable {
@@ -87,6 +97,81 @@ enum PlaybackState: Equatable {
     }
 }
 
+enum AudioQualityTier: Equatable {
+    case hiRes
+    case lossless
+    case standard
+}
+
+struct AudioQualityInfo: Equatable {
+    let bitsPerSample: Int?
+    let sampleFrequency: Int?
+    let bitRate: Int?
+    let codec: String?
+
+    var shortCodec: String? {
+        guard let raw = codec?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else {
+            return nil
+        }
+        let lower = raw.lowercased()
+        if lower.contains("flac") { return "FLAC" }
+        if lower.contains("alac") { return "ALAC" }
+        if lower.contains("mqa") { return "MQA" }
+        if lower.contains("dsd") { return "DSD" }
+        if lower.contains("aac") || lower.contains("mp4a") { return "AAC" }
+        if lower.contains("mp3") || lower.contains("mpeg") { return "MP3" }
+        if lower.contains("wav") || lower.contains("pcm") || lower.contains("lpcm") { return "PCM" }
+        if lower.contains("ogg") || lower.contains("vorbis") { return "OGG" }
+        if lower.contains("opus") { return "OPUS" }
+        if raw.count <= 6 { return raw.uppercased() }
+        return nil
+    }
+
+    var isLosslessCodec: Bool {
+        guard let shortCodec else { return false }
+        return ["FLAC", "ALAC", "PCM", "DSD", "MQA"].contains(shortCodec)
+    }
+
+    var tier: AudioQualityTier {
+        if let bits = bitsPerSample, bits >= 24 {
+            return .hiRes
+        }
+        if let freq = sampleFrequency, freq > 48_000 {
+            return .hiRes
+        }
+        if isLosslessCodec {
+            return .lossless
+        }
+        return .standard
+    }
+
+    var displayText: String? {
+        var parts: [String] = []
+
+        if let bits = bitsPerSample, bits > 0 {
+            parts.append("\(bits)-BIT")
+        }
+
+        if let freq = sampleFrequency, freq > 0 {
+            if freq % 1000 == 0 {
+                parts.append("\(freq / 1000)kHz")
+            } else {
+                parts.append(String(format: "%.1fkHz", Double(freq) / 1000.0))
+            }
+        } else if let rate = bitRate, rate > 0 {
+            parts.append("\(rate / 1000)kbps")
+        }
+
+        if let shortCodec {
+            parts.append(shortCodec)
+        } else if parts.isEmpty, let rate = bitRate, rate > 0 {
+            parts.append("\(rate / 1000)kbps")
+        }
+
+        return parts.isEmpty ? nil : parts.joined(separator: " ")
+    }
+}
+
 struct NowPlayingTrack: Equatable {
     let title: String
     let artist: String
@@ -94,6 +179,7 @@ struct NowPlayingTrack: Equatable {
     let serviceID: String
     let artworkURL: URL?
     let deviceName: String
+    let audioQuality: AudioQualityInfo?
 
     var subtitle: String {
         switch (artist.isEmpty, album.isEmpty) {
