@@ -5,10 +5,14 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+concurrency:
+  group: build-tvos
+  cancel-in-progress: true
+
 jobs:
   build:
     name: Build unsigned tvOS IPA
-    runs-on: macos-latest
+    runs-on: macos-15
 
     steps:
       - name: Checkout repository
