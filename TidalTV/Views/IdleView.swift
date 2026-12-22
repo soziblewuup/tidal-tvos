@@ -21,10 +21,12 @@ struct IdleView: View {
             VStack(spacing: 24) {
                 Spacer()
 
-                VStack(spacing: 12) {
-                    Text("LYNGDORF")
-                        .font(.system(size: 46, weight: .light, design: .default))
-                        .tracking(12)
+                VStack(spacing: 18) {
+                    Image("LyngdorfLogo")
+                        .renderingMode(.template)
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .frame(height: 92)
                         .foregroundColor(.white.opacity(0.9))
 
                     Text("TDAI-1120")

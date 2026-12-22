@@ -35,7 +35,7 @@ struct BrandHeaderView: View {
             deviceBadge
         }
         .padding(.horizontal, 72)
-        .padding(.top, 52)
+        .padding(.top, 44)
     }
 
     @ViewBuilder
@@ -58,17 +58,12 @@ struct BrandHeaderView: View {
     }
 
     private var deviceBadge: some View {
-        VStack(alignment: .trailing, spacing: 2) {
-            Text("LYNGDORF")
-                .font(.system(size: 22, weight: .semibold, design: .default))
-                .tracking(4)
-                .foregroundColor(.white.opacity(0.9))
-
-            Text("TDAI-1120")
-                .font(.system(size: 13, weight: .regular, design: .default))
-                .tracking(3)
-                .foregroundColor(.white.opacity(0.55))
-        }
-        .shadow(color: .black.opacity(0.45), radius: 8, x: 0, y: 2)
+        Image("LyngdorfLogo")
+            .renderingMode(.template)
+            .resizable()
+            .aspectRatio(contentMode: .fit)
+            .frame(height: 44)
+            .foregroundColor(.white.opacity(0.92))
+            .shadow(color: .black.opacity(0.45), radius: 8, x: 0, y: 2)
     }
 }

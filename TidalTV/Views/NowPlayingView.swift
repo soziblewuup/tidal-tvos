@@ -43,7 +43,7 @@ struct NowPlayingView: View {
     @ViewBuilder
     private func activePlaybackView(track: NowPlayingTrack) -> some View {
         GeometryReader { geometry in
-            let artworkSize = min(geometry.size.height * 0.50, 540)
+            let artworkSize = min(geometry.size.height * 0.61, 660)
 
             ZStack {
                 blurredBackdrop(size: geometry.size)
@@ -86,12 +86,12 @@ struct NowPlayingView: View {
                             }
                         }
                         .frame(maxWidth: min(geometry.size.width * 0.72, 1300))
-                        .padding(.top, 36)
+                        .padding(.top, 30)
                     }
 
                     Spacer()
                     Spacer()
-                        .frame(height: 24)
+                        .frame(height: 16)
                 }
             }
         }
@@ -143,20 +143,20 @@ struct NowPlayingView: View {
                     .transition(.opacity)
                     .id(image)
             } else {
-                VStack(spacing: 16) {
-                    TidalDiamondMark()
-                        .fill(Color.white.opacity(0.2))
-                        .frame(width: 72, height: 48)
-                }
+                Image("LyngdorfLogo")
+                    .renderingMode(.template)
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(height: 76)
+                    .foregroundColor(.white.opacity(0.28))
             }
         }
         .frame(width: size, height: size)
-        .padding(14)
-        .background(Color.black.opacity(0.92))
+        .clipped()
         .overlay(
             Rectangle()
-                .stroke(Color.white.opacity(0.08), lineWidth: 1)
+                .stroke(Color.white.opacity(0.10), lineWidth: 0.75)
         )
-        .shadow(color: .black.opacity(0.65), radius: 44, x: 0, y: 24)
+        .shadow(color: .black.opacity(0.62), radius: 50, x: 0, y: 26)
     }
 }
